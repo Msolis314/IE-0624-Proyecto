@@ -28,7 +28,7 @@
 
 typedef enum {
     MODO_MANUAL = 0,
-    MODO_LUZ,              /* fase 5; por ahora control lo rechaza */
+    MODO_LUZ,              /* buscar la zona con más luz y estacionarse (modo_luz.c) */
 } modo_t;
 
 typedef enum {
@@ -50,9 +50,12 @@ typedef enum {
     CMD_PARO,              /* paro de seguridad: inmediato, deshabilita los puentes */
     CMD_REANUDAR,          /* habilita los puentes */
     CMD_VELOCIDAD,         /* arg.pasos: +1 sube un paso, -1 baja un paso */
+    CMD_VELOCIDAD_FINA,    /* arg.pasos en pasos de 1 % (consola: calibración de la zona muerta) */
     CMD_MODO,              /* arg.modo */
     CMD_CLIENTE_PERDIDO,   /* la red avisa que se cerró una conexión */
     CMD_INFO,              /* imprimir el estado en el log */
+    CMD_POS_CERO,          /* la posición estimada vuelve a (0, 0) y el rumbo relativo a 0° */
+    CMD_CALIBRAR,          /* recalibrar el giroscopio; se rechaza si la plataforma se mueve */
 } comando_tipo_t;
 
 typedef struct {
@@ -77,6 +80,42 @@ typedef struct {
     uint32_t     timeouts;            /* altos por falta de comandos de la web */
     uint32_t     comandos_perdidos;   /* comandos descartados por cola llena */
     uint32_t     ciclo;               /* contador de ciclos del lazo de control */
+
+    /* Luz: índice 0 = sensor izquierdo, 1 = derecho (igual que LUZ_IZQ y LUZ_DER) */
+    bool         luz_ok[2];           /* el sensor responde */
+    float        lux[2];              /* última lectura (el derecho ya corregido) */
+    bool         luz_saturada[2];
+    uint8_t      luz_ganancia[2];     /* 0 baja (1x) .. 3 máxima (9876x) */
+    float        luz_diferencia;      /* d = (izq - der) / (izq + der); + = más luz a la izquierda */
+
+    /* Orientación (MPU-6050) */
+    bool         imu_ok;              /* responde y está calibrado */
+    bool         imu_calibrando;      /* se pidió una calibración y todavía no termina */
+    float        rumbo;               /* ° desde el último CMD_POS_CERO; + = a la derecha */
+    float        giro_dps;            /* + = a la derecha */
+
+    /* Posición estimada (odometria.c): sin encoders, con el rumbo y la salida
+     * de los motores. Origen en el arranque o en el último CMD_POS_CERO. */
+    float        pos_x_cm;            /* + = a la derecha de la orientación inicial */
+    float        pos_y_cm;            /* + = hacia adelante de la orientación inicial */
+    float        distancia_cm;        /* recorrida, siempre positiva */
+    float        velocidad_cm_s;      /* estimada, con signo */
+    bool         pos_valida;          /* false si se movió sin IMU: la posición ya no es confiable */
+    uint32_t     pos_id;              /* aumenta en cada reinicio; la app borra el recorrido */
+
+    /* Modo luz. Las cadenas son literales de modo_luz.c (viven todo el programa).
+     * luz_fase es NULL fuera del modo luz. */
+    const char  *luz_fase;
+    const char  *luz_motivo;
+    uint8_t      luz_tramos;
+    float        luz_lux_ref;
+    float        luz_rumbo_objetivo;  /* en la misma referencia que rumbo */
+    bool         luz_aviso_intercambio;
+
+    /* Última vez que el modo luz terminó: lo muestra la app aunque ya esté en manual */
+    const char  *luz_ultimo_fin;      /* "estacionado" o "error"; NULL si nunca terminó */
+    const char  *luz_ultimo_motivo;
+    uint32_t     luz_fin_id;          /* aumenta cada vez que termina */
 } estado_sistema_t;
 
 /* ------------------------------------------------------------------------ */

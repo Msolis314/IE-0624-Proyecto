@@ -222,6 +222,14 @@ __marimo__/
 # Salida de compilación
 build/
 build_pwm/
+build_luz/
+build_giro/
+build_sin_giro/
+build_test
+build_test_luz
+build_test_odom
+build_test_luz_sg
+build_test_sg
 
 # Configuración generada (se reconstruye desde sdkconfig.defaults)
 sdkconfig

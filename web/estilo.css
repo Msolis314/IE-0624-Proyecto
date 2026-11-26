@@ -202,3 +202,105 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
 body.sin-conexion .pad,
 body.sin-conexion .velocidad,
 body.sin-conexion .modos { opacity: 0.45; }
+
+/* ---- Telemetría de sensores ---------------------------------------- */
+
+h2 {
+  font-size: 0.95rem;
+  margin: 0 0 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.oculto { display: none !important; }
+.pequeno { padding: 8px 12px; font-size: 0.85rem; width: 100%; margin-top: 8px; }
+.aviso { color: var(--aviso); font-size: 0.8rem; margin: 6px 0 0; }
+
+/* Modo luz */
+.ml-estado, .ml-fin { grid-column: 1 / -1; }
+.ml-estado { border-top: 1px solid var(--borde); padding-top: 6px; }
+.ml-fin { margin: 0; font-size: 0.85rem; color: var(--tenue); }
+.ml-fin.error { color: var(--peligro); }
+
+/* Barras de luz: escala logarítmica, de 0.1 a 88000 lux */
+.luz {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 0;
+}
+.luz .etiqueta { width: 76px; flex: none; }
+.luz .valor { width: 96px; text-align: right; flex: none; font-size: 0.9rem; }
+.barra-luz, .barra-d {
+  position: relative;
+  flex: 1;
+  height: 10px;
+  background: var(--fondo);
+  border-radius: 5px;
+  overflow: hidden;
+}
+.relleno-luz {
+  position: absolute;
+  top: 0; bottom: 0; left: 0;
+  width: 0;
+  background: linear-gradient(90deg, #8a7a2a, #f2c230);
+  transition: width 150ms linear;
+}
+.relleno-luz.saturada { background: var(--aviso); }
+.relleno-luz.sin-dato { background: var(--borde); width: 100% !important; }
+
+/* Diferencia d, de -1 (derecha) a +1 (izquierda): la marca va hacia el lado con más luz */
+.barra-d::after {
+  content: "";
+  position: absolute;
+  left: 50%; top: 0; bottom: 0;
+  width: 1px;
+  background: var(--tenue);
+}
+.marca-d {
+  position: absolute;
+  top: 0; bottom: 0;
+  width: 10px;
+  margin-left: -5px;
+  left: 50%;
+  border-radius: 5px;
+  background: var(--acento);
+  transition: left 150ms linear;
+}
+
+/* Orientación */
+.orientacion {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  gap: 12px;
+  align-items: center;
+}
+#brujula { width: 120px; height: 120px; }
+.brujula-aro { fill: var(--fondo); stroke: var(--borde); stroke-width: 2; }
+.brujula-n { fill: var(--tenue); font-size: 9px; text-anchor: middle; }
+.brujula-punta { fill: var(--acento); }
+#brujula-flecha { transition: transform 150ms linear; }
+#brujula.sin-dato .brujula-punta { fill: var(--borde); }
+
+/* Posición */
+#mapa {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  background: var(--fondo);
+  border: 1px solid var(--borde);
+  border-radius: 10px;
+  touch-action: none;
+}
+.pos-datos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px 12px;
+  margin-top: 8px;
+  font-size: 0.9rem;
+}
+
+body.sin-conexion #calibrar,
+body.sin-conexion #pos-cero { opacity: 0.45; }
+#brujula-flecha { transform-box: view-box; transform-origin: 0 0; }
+body.calibrando .pad { opacity: 0.45; }

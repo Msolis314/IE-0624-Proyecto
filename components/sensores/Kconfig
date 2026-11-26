@@ -1,0 +1,58 @@
+menu "Junior: sensores"
+
+    config JUNIOR_I2C_FRECUENCIA_HZ
+        int "Frecuencia de los buses I2C (Hz)"
+        range 10000 400000
+        default 100000
+        help
+            100 kHz tolera mejor los cables largos de la plataforma.
+
+    config JUNIOR_I2C_PULLUP_INTERNO
+        bool "Activar las resistencias pull-up internas de SDA y SCL"
+        default y
+        help
+            Son débiles (unos 45 kΩ). Sirven de respaldo si los módulos no
+            traen sus propias resistencias pull-up.
+
+    config JUNIOR_MPU6050_DIRECCION
+        hex "Dirección I2C del MPU-6050"
+        range 0x68 0x69
+        default 0x68
+        help
+            0x68 con AD0 a GND, 0x69 con AD0 a 3.3 V.
+
+    config JUNIOR_IMU_RUMBO_INVERTIDO
+        bool "Invertir el signo del rumbo"
+        default n
+        help
+            Por defecto se asume el MPU-6050 con el chip hacia arriba.
+            Actívelo si al girar a la derecha (tecla d) el rumbo disminuye.
+
+    config JUNIOR_IMU_ESCALA_PPM
+        int "Escala del giroscopio (millonésimas; 1000000 = sin corrección)"
+        range 900000 1100000
+        default 1000000
+        help
+            Multiplica la velocidad de giro. Con la plataforma girada 360°
+            exactos a mano, si el rumbo marca G grados, ponga
+            1000000 * 360 / G (calibración C5). Ejemplo: marca 352° ->
+            1022727.
+
+    config JUNIOR_LUZ_INTERCAMBIAR
+        bool "Intercambiar los sensores de luz izquierdo y derecho"
+        default n
+        help
+            Por defecto el izquierdo está en el bus 0 (GPIO 8 y 9) y el
+            derecho en el bus 1 (GPIO 10 y 11). Actívelo si "make prueba-luz"
+            (tecla l) indica que los lados están intercambiados.
+
+    config JUNIOR_LUZ_CORRECCION_DER
+        int "Corrección del sensor derecho (%)"
+        range 50 200
+        default 100
+        help
+            Multiplica las lecturas del sensor derecho para igualarlo con el
+            izquierdo. "make prueba-luz" muestra la razón derecho/izquierdo
+            con la misma luz: si da 0.95, ponga 105.
+
+endmenu

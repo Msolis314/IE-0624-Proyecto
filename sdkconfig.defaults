@@ -24,3 +24,13 @@ CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y
 
 # ---- Servidor HTTP: WebSocket para la aplicacion web ----
 CONFIG_HTTPD_WS_SUPPORT=y
+# ---- Calibración de la plataforma (docs/calibracion.md) ----
+# Valores provisionales: reemplazar con los medidos. Mientras se calibra se
+# pueden cambiar con make menuconfig; al terminar, copiar aquí los finales
+# (sdkconfig no se sube al repositorio).
+CONFIG_JUNIOR_ODOM_V30_MM_S=200
+CONFIG_JUNIOR_ODOM_ZONA_MUERTA=8
+CONFIG_JUNIOR_IMU_ESCALA_PPM=1000000
+# Solo versión sin giroscopio (make fm-sin-giro): calibraciones SG1 y SG2
+CONFIG_JUNIOR_LUZ_SG_MEDIA_VUELTA_MS=2000
+CONFIG_JUNIOR_LUZ_SG_BALANCE_DER=100

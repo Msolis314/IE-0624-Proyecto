@@ -8,6 +8,10 @@
 #   make fm              flashea y abre el monitor
 #   make menuconfig      configuracion del proyecto
 #   make prueba-pwm      compila y flashea la prueba del osciloscopio
+#   make prueba-luz      compila y flashea la prueba del sensor de luz
+#   make prueba-giro     compila y flashea la prueba del giroscopio
+#   make build-sin-giro  compila la versión sin giroscopio (en build_sin_giro/)
+#   make fm-sin-giro     compila, flashea y abre el monitor de la versión sin giroscopio
 #   make PORT=/dev/ttyUSB0 flash   usar otro puerto
 
 SHELL := /bin/bash
@@ -31,8 +35,11 @@ endif
 # La prueba del osciloscopio se compila en su propia carpeta, para no
 # mezclarla con la compilación normal en build/
 BUILD_PWM    := build_pwm
+BUILD_LUZ    := build_luz
+BUILD_GIRO   := build_giro
+BUILD_SG     := build_sin_giro
 
-.PHONY: all build flash monitor fm menuconfig size clean fullclean erase set-target check-env help prueba-pwm
+.PHONY: all build flash monitor fm menuconfig size clean fullclean erase set-target check-env help prueba-pwm prueba-luz prueba-giro build-sin-giro fm-sin-giro
 
 all: build
 
@@ -68,6 +75,18 @@ erase: check-env
 
 prueba-pwm: check-env
 	$(IDF) -B $(BUILD_PWM) -DPRUEBA_PWM=ON -p $(PORT) -b $(BAUD) flash monitor
+
+prueba-luz: check-env
+	$(IDF) -B $(BUILD_LUZ) -DPRUEBA_LUZ=ON -p $(PORT) -b $(BAUD) flash monitor
+
+build-sin-giro: check-env
+	$(IDF) -B $(BUILD_SG) -DSIN_GIRO=ON build
+
+fm-sin-giro: check-env
+	$(IDF) -B $(BUILD_SG) -DSIN_GIRO=ON -p $(PORT) -b $(BAUD) flash monitor
+
+prueba-giro: check-env
+	$(IDF) -B $(BUILD_GIRO) -DPRUEBA_GIRO=ON -p $(PORT) -b $(BAUD) flash monitor
 
 check-env:
 ifndef IDF_PATH

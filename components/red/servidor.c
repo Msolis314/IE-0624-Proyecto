@@ -32,7 +32,7 @@ static const char *TAG = "servidor";
 
 #define MAX_SOCKETS            4     /* conexiones HTTP/WS abiertas a la vez */
 #define LARGO_MAX_MENSAJE      32    /* el mensaje más largo es "MODO MANUAL" */
-#define LARGO_JSON             320
+#define LARGO_JSON             PROTOCOLO_LARGO_JSON
 #define TELEMETRIA_PILA_BYTES  3072
 #define TELEMETRIA_PRIORIDAD   4     /* menor que control (10) */
 

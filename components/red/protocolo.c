@@ -7,6 +7,9 @@
 
 #include "protocolo.h"
 
+#include <math.h>
+#include <stdarg.h>
+#include <stdbool.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -29,6 +32,8 @@ static const entrada_t TABLA[] = {
     { "MODO MANUAL", CMD_MODO,      MODO_MANUAL   },
     { "MODO LUZ",    CMD_MODO,      MODO_LUZ      },
     { "INFO",        CMD_INFO,      0             },
+    { "POS CERO",    CMD_POS_CERO,  0             },
+    { "CALIBRAR",    CMD_CALIBRAR,  0             },
 };
 
 #define LARGO_MAX_MENSAJE  32
@@ -81,6 +86,66 @@ static const char *codigo_mov(movimiento_t m)
     }
 }
 
+/* ------------------------------------------------------------------------ */
+/* JSON                                                                      */
+/* ------------------------------------------------------------------------ */
+
+typedef struct {
+    char   *buf;
+    size_t  largo;
+    size_t  n;
+    bool    ok;
+} escritor_t;
+
+static void ap(escritor_t *w, const char *fmt, ...)
+{
+    if (!w->ok) {
+        return;
+    }
+    va_list args;
+    va_start(args, fmt);
+    int k = vsnprintf(w->buf + w->n, w->largo - w->n, fmt, args);
+    va_end(args);
+    if (k < 0 || (size_t)k >= w->largo - w->n) {
+        w->ok = false;
+        return;
+    }
+    w->n += (size_t)k;
+}
+
+/* printf escribe "nan" o "inf", que no es JSON válido: JSON.parse fallaría
+ * y la aplicación dejaría de actualizarse sin ningún aviso. */
+static double num(float v)
+{
+    return isfinite(v) ? (double)v : 0.0;
+}
+
+static const char *bool_json(bool b)
+{
+    return b ? "true" : "false";
+}
+
+/* Cadena entre comillas, con " \ y caracteres de control escapados */
+static void ap_texto(escritor_t *w, const char *t)
+{
+    if (t == NULL) {
+        ap(w, "null");
+        return;
+    }
+    ap(w, "\"");
+    for (const char *c = t; *c != '\0' && w->ok; c++) {
+        const unsigned char u = (unsigned char)*c;
+        if (u == '"' || u == '\\') {
+            ap(w, "\\%c", u);
+        } else if (u < 0x20) {
+            ap(w, "\\u%04x", u);
+        } else {
+            ap(w, "%c", u);
+        }
+    }
+    ap(w, "\"");
+}
+
 /*
  * Campos:
  *   modo      "manual" | "luz"
@@ -93,6 +158,22 @@ static const char *codigo_mov(movimiento_t m)
  *   perdidos  comandos descartados por cola llena
  *   clientes  WebSockets conectados
  *   ciclo     contador del lazo de control (si no avanza, el lazo se detuvo)
+ *   giro      true en la versión con giroscopio; false en la de make fm-sin-giro
+ *
+ *   luz       {ok:[izq,der], lux:[izq,der], sat:[izq,der], g:[izq,der], d}
+ *             g: ganancia 0 (1x) .. 3 (9876x); d = (izq - der) / (izq + der)
+ *   imu       {ok, cal, rumbo, giro}; null sin giroscopio
+ *             cal: calibrando; rumbo en ° desde "POS CERO" (+ = derecha); giro en °/s
+ *   pos       {x, y, dist, v, ok, id}
+ *             cm desde el origen (+x derecha, +y adelante); v en cm/s;
+ *             ok = false si se movió sin IMU; id cambia en cada "POS CERO".
+ *             Sin giroscopio: {dist, v, id} (no hay x, y)
+ *   ml        null fuera del modo luz; si no:
+ *             {fase, motivo, tramos, ref, obj, aviso}
+ *             ref: luz de referencia (lux); obj: rumbo objetivo (°, como rumbo;
+ *             no está sin giroscopio)
+ *   fin       null si el modo luz nunca terminó; si no:
+ *             {tipo: "estacionado" | "error", motivo, id}
  */
 int protocolo_estado_json(const estado_sistema_t *e, int clientes,
                           char *buf, size_t largo)
@@ -100,21 +181,80 @@ int protocolo_estado_json(const estado_sistema_t *e, int clientes,
     if (e == NULL || buf == NULL || largo == 0) {
         return -1;
     }
-    int n = snprintf(buf, largo,
-        "{\"modo\":\"%s\",\"hab\":%s,\"mov\":\"%s\",\"origen\":\"%s\","
-        "\"vb\":%.0f,\"lim\":%.0f,\"izq\":%.1f,\"der\":%.1f,"
-        "\"timeouts\":%lu,\"perdidos\":%lu,\"clientes\":%d,\"ciclo\":%lu}",
-        e->modo == MODO_LUZ ? "luz" : "manual",
-        e->habilitado ? "true" : "false",
-        codigo_mov(e->movimiento),
-        e->origen_movimiento == ORIGEN_WEB ? "web" : "consola",
-        (double)e->velocidad_base, (double)e->limite,
-        (double)e->salida_izq, (double)e->salida_der,
-        (unsigned long)e->timeouts, (unsigned long)e->comandos_perdidos,
-        clientes, (unsigned long)e->ciclo);
+    escritor_t w = { .buf = buf, .largo = largo, .n = 0, .ok = true };
+    buf[0] = '\0';
 
-    if (n < 0 || (size_t)n >= largo) {
+    ap(&w, "{\"modo\":\"%s\",\"hab\":%s,\"mov\":\"%s\",\"origen\":\"%s\","
+           "\"vb\":%.0f,\"lim\":%.0f,\"izq\":%.1f,\"der\":%.1f,"
+           "\"timeouts\":%lu,\"perdidos\":%lu,\"clientes\":%d,\"ciclo\":%lu",
+       e->modo == MODO_LUZ ? "luz" : "manual",
+       bool_json(e->habilitado),
+       codigo_mov(e->movimiento),
+       e->origen_movimiento == ORIGEN_WEB ? "web" : "consola",
+       num(e->velocidad_base), num(e->limite),
+       num(e->salida_izq), num(e->salida_der),
+       (unsigned long)e->timeouts, (unsigned long)e->comandos_perdidos,
+       clientes, (unsigned long)e->ciclo);
+
+#ifdef JUNIOR_SIN_GIRO
+    ap(&w, ",\"giro\":false");
+#else
+    ap(&w, ",\"giro\":true");
+#endif
+
+    ap(&w, ",\"luz\":{\"ok\":[%s,%s],\"lux\":[%.1f,%.1f],\"sat\":[%s,%s],"
+           "\"g\":[%u,%u],\"d\":%.3f}",
+       bool_json(e->luz_ok[0]), bool_json(e->luz_ok[1]),
+       num(e->lux[0]), num(e->lux[1]),
+       bool_json(e->luz_saturada[0]), bool_json(e->luz_saturada[1]),
+       (unsigned)e->luz_ganancia[0], (unsigned)e->luz_ganancia[1],
+       num(e->luz_diferencia));
+
+#ifdef JUNIOR_SIN_GIRO
+    ap(&w, ",\"imu\":null");
+    ap(&w, ",\"pos\":{\"dist\":%.1f,\"v\":%.1f,\"id\":%lu}",
+       num(e->distancia_cm), num(e->velocidad_cm_s), (unsigned long)e->pos_id);
+#else
+    ap(&w, ",\"imu\":{\"ok\":%s,\"cal\":%s,\"rumbo\":%.1f,\"giro\":%.1f}",
+       bool_json(e->imu_ok), bool_json(e->imu_calibrando),
+       num(e->rumbo), num(e->giro_dps));
+
+    ap(&w, ",\"pos\":{\"x\":%.1f,\"y\":%.1f,\"dist\":%.1f,\"v\":%.1f,\"ok\":%s,\"id\":%lu}",
+       num(e->pos_x_cm), num(e->pos_y_cm), num(e->distancia_cm),
+       num(e->velocidad_cm_s), bool_json(e->pos_valida), (unsigned long)e->pos_id);
+#endif
+
+    if (e->modo == MODO_LUZ && e->luz_fase != NULL) {
+        ap(&w, ",\"ml\":{\"fase\":");
+        ap_texto(&w, e->luz_fase);
+        ap(&w, ",\"motivo\":");
+        ap_texto(&w, e->luz_motivo);
+#ifdef JUNIOR_SIN_GIRO
+        ap(&w, ",\"tramos\":%u,\"ref\":%.1f,\"aviso\":%s}",
+           (unsigned)e->luz_tramos, num(e->luz_lux_ref), bool_json(e->luz_aviso_intercambio));
+#else
+        ap(&w, ",\"tramos\":%u,\"ref\":%.1f,\"obj\":%.0f,\"aviso\":%s}",
+           (unsigned)e->luz_tramos, num(e->luz_lux_ref),
+           num(e->luz_rumbo_objetivo), bool_json(e->luz_aviso_intercambio));
+#endif
+    } else {
+        ap(&w, ",\"ml\":null");
+    }
+
+    if (e->luz_ultimo_fin != NULL) {
+        ap(&w, ",\"fin\":{\"tipo\":");
+        ap_texto(&w, e->luz_ultimo_fin);
+        ap(&w, ",\"motivo\":");
+        ap_texto(&w, e->luz_ultimo_motivo);
+        ap(&w, ",\"id\":%lu}", (unsigned long)e->luz_fin_id);
+    } else {
+        ap(&w, ",\"fin\":null");
+    }
+
+    ap(&w, "}");
+
+    if (!w.ok) {
         return -1;
     }
-    return n;
+    return (int)w.n;
 }

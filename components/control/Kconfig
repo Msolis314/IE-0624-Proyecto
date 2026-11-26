@@ -1,0 +1,47 @@
+menu "Junior: odometría"
+
+    config JUNIOR_ODOM_V30_MM_S
+        int "Velocidad de la plataforma con las dos ruedas al 30 % (mm/s)"
+        range 10 2000
+        default 200
+        help
+            Se mide en el piso (calibración C3): se avanza al 30 % y se
+            compara la distancia real con la que estima la aplicación.
+            v30 nuevo = v30 actual * distancia real / distancia estimada.
+
+    config JUNIOR_ODOM_ZONA_MUERTA
+        int "Zona muerta de los motores (%)"
+        range 0 29
+        default 8
+        help
+            Duty por debajo del cual las ruedas no giran en el piso
+            (prueba M16 / calibración C2). Debajo de este valor la
+            odometría considera la rueda quieta.
+
+endmenu
+
+menu "Junior: modo luz sin giroscopio (make fm-sin-giro)"
+
+    config JUNIOR_LUZ_SG_MEDIA_VUELTA_MS
+        int "Tiempo de media vuelta (180°) al duty de giro (ms)"
+        range 300 10000
+        default 2000
+        help
+            Solo lo usa la versión sin giroscopio: la media vuelta y los
+            pulsos de orientación se hacen por tiempo. Se mide en el piso
+            (calibración SG1): girar con el duty del modo luz (30 %) y
+            cronometrar cuánto tarda en dar media vuelta. La simulación
+            tolera un error de ±30 %.
+
+    config JUNIOR_LUZ_SG_BALANCE_DER
+        int "Balance de la rueda derecha al avanzar (%)"
+        range 70 140
+        default 100
+        help
+            Solo versión sin giroscopio. Sin rumbo, nada corrige que una
+            rueda sea más rápida que la otra, salvo la diferencia de luz.
+            Si al avanzar en modo luz la plataforma se curva hacia la
+            derecha (rueda derecha más lenta), súbalo; si se curva a la
+            izquierda, bájelo (calibración SG2). 100 = sin corrección.
+
+endmenu

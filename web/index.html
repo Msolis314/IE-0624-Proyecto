@@ -63,7 +63,76 @@
 
     <section class="tarjeta modos">
       <button id="modo-manual" class="secundario activo">Manual</button>
-      <button id="modo-luz" class="secundario" disabled title="Disponible en la fase 5">Modo luz</button>
+      <button id="modo-luz" class="secundario">Modo luz</button>
+      <div id="ml-estado" class="ml-estado oculto">
+        <div class="fila">
+          <span class="etiqueta">Fase</span>
+          <span id="ml-fase" class="valor">—</span>
+        </div>
+        <div class="fila">
+          <span class="etiqueta">Tramos</span>
+          <span id="ml-tramos" class="num">—</span>
+        </div>
+        <div class="fila">
+          <span class="etiqueta">Referencia</span>
+          <span id="ml-ref" class="num">—</span>
+        </div>
+        <div class="fila">
+          <span class="etiqueta">Rumbo objetivo</span>
+          <span id="ml-obj" class="num">—</span>
+        </div>
+        <p id="ml-aviso" class="aviso oculto">La diferencia entre sensores no responde: se sigue solo con el barrido. Revise los lados con make prueba-luz.</p>
+      </div>
+      <p id="ml-fin" class="ml-fin oculto"></p>
+    </section>
+
+    <section class="tarjeta">
+      <h2>Luz</h2>
+      <div class="luz">
+        <span class="etiqueta">Izquierdo</span>
+        <div class="barra-luz"><div id="luz-barra-izq" class="relleno-luz"></div></div>
+        <span id="luz-izq" class="valor num">—</span>
+      </div>
+      <div class="luz">
+        <span class="etiqueta">Derecho</span>
+        <div class="barra-luz"><div id="luz-barra-der" class="relleno-luz"></div></div>
+        <span id="luz-der" class="valor num">—</span>
+      </div>
+      <div class="luz">
+        <span class="etiqueta">Diferencia</span>
+        <div class="barra-d" title="Hacia el lado con más luz"><div id="d-marca" class="marca-d"></div></div>
+        <span id="d-valor" class="valor num">—</span>
+      </div>
+      <p class="ayuda"><span id="luz-detalle">—</span></p>
+    </section>
+
+    <section class="tarjeta orientacion">
+      <svg id="brujula" viewBox="-50 -50 100 100" aria-label="Rumbo">
+        <circle r="46" class="brujula-aro"/>
+        <text y="-34" class="brujula-n">0°</text>
+        <g id="brujula-flecha">
+          <path d="M0,-38 L9,8 L0,2 L-9,8 Z" class="brujula-punta"/>
+        </g>
+      </svg>
+      <div class="orientacion-datos">
+        <h2>Orientación <span id="imu-chip" class="chip">—</span></h2>
+        <div class="fila"><span class="etiqueta">Rumbo</span><span id="rumbo" class="num grande">—</span></div>
+        <div class="fila"><span class="etiqueta">Giro</span><span id="giro" class="num">—</span></div>
+        <button id="calibrar" class="secundario pequeno">Calibrar giroscopio</button>
+      </div>
+    </section>
+
+    <section class="tarjeta">
+      <h2>Posición <span id="pos-chip" class="chip oculto">No confiable</span></h2>
+      <canvas id="mapa" aria-label="Recorrido desde el origen"></canvas>
+      <div class="pos-datos">
+        <div><span class="etiqueta">x</span> <span id="pos-x" class="num valor">—</span></div>
+        <div><span class="etiqueta">y</span> <span id="pos-y" class="num valor">—</span></div>
+        <div><span class="etiqueta">Distancia</span> <span id="pos-dist" class="num valor">—</span></div>
+        <div><span class="etiqueta">Velocidad</span> <span id="pos-v" class="num valor">—</span></div>
+      </div>
+      <button id="pos-cero" class="secundario pequeno">Reiniciar posición</button>
+      <p class="ayuda">Estimada con el giroscopio y la salida de los motores (sin encoders). +y es hacia adelante y +x hacia la derecha de la orientación inicial.</p>
     </section>
 
     <details class="tarjeta detalles">
@@ -72,7 +141,10 @@
       <div class="fila"><span class="etiqueta">Timeouts</span><span id="timeouts" class="num">—</span></div>
       <div class="fila"><span class="etiqueta">Comandos perdidos</span><span id="perdidos" class="num">—</span></div>
       <div class="fila"><span class="etiqueta">Ciclo del lazo</span><span id="ciclo" class="num">—</span></div>
-      <p class="ayuda">Teclado: W A S D o flechas para mover, X alto, P paro, R reanudar, + y − velocidad.</p>
+      <div class="fila"><span class="etiqueta">Ganancias (izq / der)</span><span id="ganancias" class="num">—</span></div>
+      <div class="fila"><span class="etiqueta">Rumbo sin normalizar</span><span id="rumbo-crudo" class="num">—</span></div>
+      <div class="fila"><span class="etiqueta">Puntos del recorrido</span><span id="puntos" class="num">—</span></div>
+      <p class="ayuda">Teclado: W A S D o flechas para mover, X alto, P paro, R reanudar, + y − velocidad, L modo luz, M manual, O reiniciar posición, G calibrar giroscopio.</p>
     </details>
   </main>
 

@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+  <title>Junior (sin giroscopio)</title>
+  <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+  <header>
+    <h1>Junior <span class="chip chip-aviso">sin giroscopio</span></h1>
+    <span id="conexion" class="chip chip-mal">Desconectado</span>
+  </header>
+
+  <main>
+    <section class="tarjeta estado">
+      <div class="fila">
+        <span class="etiqueta">Puentes</span>
+        <span id="habilitado" class="chip">—</span>
+      </div>
+      <div class="fila">
+        <span class="etiqueta">Modo</span>
+        <span id="modo" class="valor">—</span>
+      </div>
+      <div class="fila">
+        <span class="etiqueta">Movimiento</span>
+        <span id="movimiento" class="valor">—</span>
+      </div>
+
+      <div class="motor">
+        <span class="etiqueta">Motor izq.</span>
+        <div class="barra"><div id="barra-izq" class="relleno"></div></div>
+        <span id="salida-izq" class="valor num">0 %</span>
+      </div>
+      <div class="motor">
+        <span class="etiqueta">Motor der.</span>
+        <div class="barra"><div id="barra-der" class="relleno"></div></div>
+        <span id="salida-der" class="valor num">0 %</span>
+      </div>
+    </section>
+
+    <section class="pad" aria-label="Control manual">
+      <button class="dir" data-mov="ADE" style="grid-area: arriba"  aria-label="Adelante">▲</button>
+      <button class="dir" data-mov="IZQ" style="grid-area: izq"     aria-label="Izquierda">◀</button>
+      <button id="alto"   class="alto"   style="grid-area: centro"  aria-label="Alto">ALTO</button>
+      <button class="dir" data-mov="DER" style="grid-area: der"     aria-label="Derecha">▶</button>
+      <button class="dir" data-mov="ATR" style="grid-area: abajo"   aria-label="Atrás">▼</button>
+    </section>
+
+    <section class="tarjeta velocidad">
+      <button id="vel-menos" class="secundario" aria-label="Bajar velocidad">−</button>
+      <div class="vel-texto">
+        <span class="etiqueta">Velocidad</span>
+        <span><span id="vb" class="num grande">—</span> <span id="lim" class="etiqueta"></span></span>
+      </div>
+      <button id="vel-mas" class="secundario" aria-label="Subir velocidad">+</button>
+    </section>
+
+    <section class="acciones">
+      <button id="paro" class="paro">PARO</button>
+      <button id="reanudar" class="secundario">Reanudar</button>
+    </section>
+
+    <section class="tarjeta modos">
+      <button id="modo-manual" class="secundario activo">Manual</button>
+      <button id="modo-luz" class="secundario">Modo luz</button>
+      <div id="ml-estado" class="ml-estado oculto">
+        <div class="fila">
+          <span class="etiqueta">Fase</span>
+          <span id="ml-fase" class="valor">—</span>
+        </div>
+        <div class="fila">
+          <span class="etiqueta">Tramos</span>
+          <span id="ml-tramos" class="num">—</span>
+        </div>
+        <div class="fila">
+          <span class="etiqueta">Referencia</span>
+          <span id="ml-ref" class="num">—</span>
+        </div>
+        <p id="ml-aviso" class="aviso oculto">La diferencia entre sensores no responde: se avanza sin corregir con ella. Revise los lados con make prueba-luz.</p>
+      </div>
+      <p id="ml-fin" class="ml-fin oculto"></p>
+    </section>
+
+    <section class="tarjeta">
+      <h2>Luz</h2>
+      <div class="luz">
+        <span class="etiqueta">Izquierdo</span>
+        <div class="barra-luz"><div id="luz-barra-izq" class="relleno-luz"></div></div>
+        <span id="luz-izq" class="valor num">—</span>
+      </div>
+      <div class="luz">
+        <span class="etiqueta">Derecho</span>
+        <div class="barra-luz"><div id="luz-barra-der" class="relleno-luz"></div></div>
+        <span id="luz-der" class="valor num">—</span>
+      </div>
+      <div class="luz">
+        <span class="etiqueta">Diferencia</span>
+        <div class="barra-d" title="Hacia el lado con más luz"><div id="d-marca" class="marca-d"></div></div>
+        <span id="d-valor" class="valor num">—</span>
+      </div>
+      <p class="ayuda"><span id="luz-detalle">—</span></p>
+    </section>
+
+    <section class="tarjeta">
+      <h2>Recorrido</h2>
+      <div class="pos-datos">
+        <div><span class="etiqueta">Distancia</span> <span id="pos-dist" class="num valor">—</span></div>
+        <div><span class="etiqueta">Velocidad</span> <span id="pos-v" class="num valor">—</span></div>
+      </div>
+      <button id="pos-cero" class="secundario pequeno">Reiniciar distancia</button>
+      <p class="ayuda">Estimada con la salida de los motores (sin encoders). Esta versión no tiene giroscopio, así que no hay rumbo ni posición en el plano.</p>
+    </section>
+
+    <details class="tarjeta detalles">
+      <summary>Diagnóstico</summary>
+      <div class="fila"><span class="etiqueta">Clientes</span><span id="clientes" class="num">—</span></div>
+      <div class="fila"><span class="etiqueta">Timeouts</span><span id="timeouts" class="num">—</span></div>
+      <div class="fila"><span class="etiqueta">Comandos perdidos</span><span id="perdidos" class="num">—</span></div>
+      <div class="fila"><span class="etiqueta">Ciclo del lazo</span><span id="ciclo" class="num">—</span></div>
+      <div class="fila"><span class="etiqueta">Ganancias (izq / der)</span><span id="ganancias" class="num">—</span></div>
+      <div class="fila"><span class="etiqueta">Firmware</span><span id="firmware" class="num">—</span></div>
+      <p class="ayuda">Teclado: W A S D o flechas para mover, X alto, P paro, R reanudar, + y − velocidad, L modo luz, M manual, O reiniciar distancia.</p>
+    </details>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
