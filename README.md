@@ -501,6 +501,7 @@ make prueba-giro
 
 | Paso | Qué verifica |
 |---|---|
+| 0 | Cableado sin el protocolo: pull-up del módulo (con la interna apagada), cada pin baja y sube, corto entre SDA y SCL, y escaneo lento normal y con SDA y SCL cruzados |
 | 1 | SDA y SCL en reposo, en alto |
 | 2 | Escaneo del bus; el MPU-6050 responde en la dirección configurada (0x68) |
 | 3 | WHO_AM_I: 0x68 en el original; 0x70, 0x72 o 0x98 en clones o MPU-6500 compatibles |

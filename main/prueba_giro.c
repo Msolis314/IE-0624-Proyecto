@@ -6,6 +6,8 @@
  * GPIO 12 y 13) y el driver mpu6050.c: no inicia los buses de los TSL2591.
  *
  * Al arrancar ejecuta una autoprueba y muestra PASA/FALLA en cada punto:
+ *   0. cableado sin el protocolo: pull-up del módulo, pines que bajan y
+ *      suben, corto entre SDA y SCL, y escaneo con SDA y SCL cruzados
  *   1. líneas SDA y SCL en reposo (en alto)
  *   2. escaneo del bus: el MPU-6050 en 0x68 (o 0x69)
  *   3. WHO_AM_I (0x68 en el original; 0x70, 0x72 o 0x98 en clones/MPU-6500)
@@ -35,6 +37,7 @@
 #include "freertos/queue.h"
 #include "driver/gpio.h"
 #include "esp_log.h"
+#include "esp_rom_sys.h"
 #include "esp_timer.h"
 
 #include "bus_sw.h"
@@ -258,6 +261,123 @@ static bool calibrar(bool detallado)
 }
 
 /* ------------------------------------------------------------------------ */
+/* Diagnóstico del cableado (paso 0)                                         */
+/* ------------------------------------------------------------------------ */
+
+/* I2C muy lento (unos 10 kHz) con los pines que se le pasen, para probar
+ * SDA y SCL cruzados. Solo direcciones: START + dirección + STOP. */
+#define LENTO_US 50
+
+static bool lento_scl_alto(int scl)
+{
+    gpio_set_level(scl, 1);
+    for (int t = 0; t < 1000; t += 10) {
+        if (gpio_get_level(scl)) {
+            esp_rom_delay_us(LENTO_US);
+            return true;
+        }
+        esp_rom_delay_us(10);
+    }
+    return false;
+}
+
+static bool lento_responde(int sda, int scl, uint8_t dir)
+{
+    bool ack = false;
+    gpio_set_level(sda, 1);
+    esp_rom_delay_us(LENTO_US);
+    if (lento_scl_alto(scl) && gpio_get_level(sda)) {
+        gpio_set_level(sda, 0);                       /* START */
+        esp_rom_delay_us(LENTO_US);
+        gpio_set_level(scl, 0);
+        const uint8_t b = (uint8_t)(dir << 1);
+        bool ok = true;
+        for (int i = 7; i >= 0 && ok; i--) {
+            gpio_set_level(sda, (b >> i) & 1);
+            esp_rom_delay_us(LENTO_US);
+            ok = lento_scl_alto(scl);
+            gpio_set_level(scl, 0);
+        }
+        gpio_set_level(sda, 1);                       /* bit de ACK */
+        esp_rom_delay_us(LENTO_US);
+        if (ok && lento_scl_alto(scl)) {
+            ack = gpio_get_level(sda) == 0;
+        }
+        gpio_set_level(scl, 0);
+    }
+    gpio_set_level(sda, 0);                           /* STOP */
+    esp_rom_delay_us(LENTO_US);
+    lento_scl_alto(scl);
+    gpio_set_level(sda, 1);
+    esp_rom_delay_us(LENTO_US);
+    return ack;
+}
+
+static void diagnosticar_cableado(void)
+{
+    const int pin[2] = { PIN_MPU_SDA, PIN_MPU_SCL };
+    static const char *NOMBRE[2] = { "SDA", "SCL" };
+
+    ESP_LOGI(TAG, "[0] cableado (sin el protocolo I2C):");
+    gpio_set_level(pin[0], 1);
+    gpio_set_level(pin[1], 1);
+
+    /* Sin la pull-up interna: solo la del módulo puede subir la línea */
+    gpio_set_pull_mode(pin[0], GPIO_FLOATING);
+    gpio_set_pull_mode(pin[1], GPIO_FLOATING);
+    esp_rom_delay_us(2000);
+    int externa[2];
+    for (int i = 0; i < 2; i++) {
+        externa[i] = gpio_get_level(pin[i]);
+        ESP_LOGI(TAG, "    %s (GPIO %d) sin pull-up interna: %d -> %s", NOMBRE[i], pin[i],
+                 externa[i], externa[i] ? "hay pull-up externa: el cable llega a un módulo "
+                                          "alimentado"
+                                        : "SIN pull-up externa: el cable no llega al módulo, "
+                                          "el módulo no está alimentado o no trae pull-up");
+    }
+    if (CONFIG_JUNIOR_I2C_PULLUP_INTERNO) {
+        gpio_set_pull_mode(pin[0], GPIO_PULLUP_ONLY);
+        gpio_set_pull_mode(pin[1], GPIO_PULLUP_ONLY);
+        esp_rom_delay_us(2000);
+    }
+
+    /* Cada pin baja y vuelve a subir; el otro no debe seguirlo */
+    for (int i = 0; i < 2; i++) {
+        gpio_set_level(pin[i], 0);
+        esp_rom_delay_us(100);
+        const int bajo = gpio_get_level(pin[i]), otro = gpio_get_level(pin[1 - i]);
+        gpio_set_level(pin[i], 1);
+        esp_rom_delay_us(1000);
+        const int sube = gpio_get_level(pin[i]);
+        ESP_LOGI(TAG, "    %s baja %s, sube %s%s", NOMBRE[i], bajo == 0 ? "PASA" : "FALLA",
+                 sube == 1 ? "PASA" : "FALLA",
+                 otro == 0 ? "  <- el otro pin también bajó: CORTO entre SDA y SCL" : "");
+    }
+
+    /* Escaneo lento, normal y con los pines cruzados */
+    for (int cruzado = 0; cruzado < 2; cruzado++) {
+        const int sda = pin[cruzado], scl = pin[1 - cruzado];
+        char lista[96] = "";
+        int n = 0;
+        for (uint8_t dir = 0x08; dir <= 0x77; dir++) {
+            if (lento_responde(sda, scl, dir)) {
+                char t[8];
+                snprintf(t, sizeof(t), " 0x%02X", dir);
+                strlcat(lista, t, sizeof(lista));
+                n++;
+            }
+        }
+        ESP_LOGI(TAG, "    escaneo lento %s (SDA %d, SCL %d): %d dispositivo(s):%s",
+                 cruzado ? "CRUZADO" : "normal ", sda, scl, n, n ? lista : " ninguno");
+        if (cruzado && n > 0) {
+            ESP_LOGE(TAG, "    -> responde con los pines cruzados: intercambie los cables de "
+                          "GPIO %d y GPIO %d", pin[0], pin[1]);
+        }
+    }
+    bus_sw_reiniciar();
+}
+
+/* ------------------------------------------------------------------------ */
 /* Autoprueba                                                                */
 /* ------------------------------------------------------------------------ */
 
@@ -273,6 +393,7 @@ static bool autoprueba(void)
         ESP_LOGE(TAG, "no se pudo configurar GPIO %d y %d", PIN_MPU_SDA, PIN_MPU_SCL);
         return false;
     }
+    diagnosticar_cableado();
 
     /* 1. Líneas en reposo */
     bus_sw_reiniciar();
