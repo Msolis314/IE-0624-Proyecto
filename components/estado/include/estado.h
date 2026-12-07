@@ -10,10 +10,10 @@
  *
  * Es el único punto de contacto entre las partes del sistema:
  *
- *   consola ─┐
- *            ├─> comando_t ──> [cola] ──> control ──> motores
- *   red ─────┘                              │
- *                                            └──> estado_sistema_t ──> red (telemetría)
+ *   consola -+
+ *            +-> comando_t --> [cola] --> control --> motores
+ *   red -----+                              |
+ *                                            +--> estado_sistema_t --> red (telemetría)
  *
  * Reglas:
  *   - Cualquiera puede ENVIAR comandos. Solo la tarea de control los RECIBE.
@@ -54,7 +54,7 @@ typedef enum {
     CMD_MODO,              /* arg.modo */
     CMD_CLIENTE_PERDIDO,   /* la red avisa que se cerró una conexión */
     CMD_INFO,              /* imprimir el estado en el log */
-    CMD_POS_CERO,          /* la posición estimada vuelve a (0, 0) y el rumbo relativo a 0° */
+    CMD_POS_CERO,          /* la posición estimada vuelve a (0, 0) y el rumbo relativo a 0 grados */
     CMD_CALIBRAR,          /* recalibrar el giroscopio; se rechaza si la plataforma se mueve */
 } comando_tipo_t;
 
@@ -86,12 +86,12 @@ typedef struct {
     float        lux[2];              /* última lectura (el derecho ya corregido) */
     bool         luz_saturada[2];
     uint8_t      luz_ganancia[2];     /* 0 baja (1x) .. 3 máxima (9876x) */
-    float        luz_diferencia;      /* d = (izq - der) / (izq + der); + = más luz a la izquierda */
+    float        luz_diferencia;      /* (izq - der) / (izq + der); + = más luz a la izquierda */
 
     /* Orientación (MPU-6050) */
     bool         imu_ok;              /* responde y está calibrado */
     bool         imu_calibrando;      /* se pidió una calibración y todavía no termina */
-    float        rumbo;               /* ° desde el último CMD_POS_CERO; + = a la derecha */
+    float        rumbo;               /* grados desde el último CMD_POS_CERO; + = a la derecha */
     float        giro_dps;            /* + = a la derecha */
 
     /* Posición estimada (odometria.c): sin encoders, con el rumbo y la salida
@@ -100,7 +100,7 @@ typedef struct {
     float        pos_y_cm;            /* + = hacia adelante de la orientación inicial */
     float        distancia_cm;        /* recorrida, siempre positiva */
     float        velocidad_cm_s;      /* estimada, con signo */
-    bool         pos_valida;          /* false si se movió sin IMU: la posición ya no es confiable */
+    bool         pos_valida;          /* false si se movió sin IMU: ya no es confiable */
     uint32_t     pos_id;              /* aumenta en cada reinicio; la app borra el recorrido */
 
     /* Modo luz. Las cadenas son literales de modo_luz.c (viven todo el programa).

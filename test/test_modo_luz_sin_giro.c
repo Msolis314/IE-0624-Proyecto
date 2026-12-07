@@ -12,13 +12,13 @@
  * Simula:
  *   - tracción diferencial con la rampa de motores.c (200 %/s), zona muerta
  *     en los motores y una rueda más débil que la otra;
- *   - dos TSL2591, izquierdo y derecho, apuntando 35° a cada lado del frente:
+ *   - dos TSL2591, izquierdo y derecho, apuntando 35 grados a cada lado del frente:
  *     un par de lecturas cada 120 ms con el rumbo medio, ruido del 2 %, un
  *     3 % de diferencia propia entre sensores y saturación;
  *   - un campo de luz: sombra a la izquierda, sol a la derecha (x > 150 cm);
  *     cada sensor ve más luz cuanto más apunta hacia el sol.
  *
- * Rumbo: 0° = +y, 90° = +x, positivo a la derecha (igual que el firmware).
+ * Rumbo: 0 grados = +y, 90 grados = +x, positivo a la derecha (igual que el firmware).
  */
 
 #include <math.h>
@@ -99,7 +99,7 @@ static void mover(robot_t *r, float obj_izq, float obj_der, float dt)
     const float vl = velocidad_rueda(r->sal_izq, r->zona_muerta);
     const float vr = velocidad_rueda(r->sal_der, r->zona_muerta) * r->debil_der;
     const float v  = 0.5f * (vl + vr);
-    const float w  = (vl - vr) / 30.0f * 180.0f / PI;     /* °/s, eje de 30 cm */
+    const float w  = (vl - vr) / 30.0f * 180.0f / PI;     /* grados/s, eje de 30 cm */
 
     const float h = r->rumbo * PI / 180.0f;
     r->x += v * sinf(h) * dt;
@@ -111,7 +111,7 @@ static void mover(robot_t *r, float obj_izq, float obj_der, float dt)
 /* Escenarios                                                                */
 /* ------------------------------------------------------------------------ */
 
-#define ANGULO_SENSOR  35.0f     /* cada sensor apunta 35° a un lado del frente */
+#define ANGULO_SENSOR  35.0f     /* cada sensor apunta 35 grados a un lado del frente */
 #ifndef ERROR_DER
 #define ERROR_DER      1.03f     /* diferencia propia del sensor derecho */
 #endif
@@ -348,7 +348,7 @@ int main(void)
         VERIFICAR(fabsf(r.dx_total) < 12.0f, "quedó a %.1f cm del inicio", r.dx_total);
     }
 
-    /* media_vuelta_ms mal calibrado (±30 %): debe llegar igual */
+    /* media_vuelta_ms mal calibrado (+/-30 %): debe llegar igual */
     {
         const float escalas[] = { 0.7f, 1.3f };
         int ok = 0, total = 0;
@@ -404,7 +404,7 @@ int main(void)
         VERIFICAR(r.t < 60.0f, "tardó %.1f s", r.t);
     }
 
-    /* Luz en diagonal (sol hacia 135°): la orientación debe acercarse a 135° */
+    /* Luz en diagonal (sol hacia 135 grados): la orientación debe acercarse a 135 */
     {
         escenario_t e = base; e.nombre = "luz en diagonal (135°)";
         e.campo.rumbo_brillo = 135.0f;
@@ -441,7 +441,7 @@ int main(void)
         VERIFICAR(avisos > 0, "nunca avisó del intercambio");
     }
 
-    /* Robustez. Sin giroscopio se exige llegar al sol (75 %% de la luz del sol)
+    /* Robustez. Sin giroscopio se exige llegar al sol (75 % de la luz del sol)
      * con la rueda débil o la luz en diagonal por separado. La combinación
      * de las dos solo llega si se calibra el balance de ruedas (SG2); sin
      * calibrar, se exige que nunca termine con menos luz que al empezar. */

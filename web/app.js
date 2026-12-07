@@ -1,12 +1,13 @@
 'use strict';
 
 /*
-* Aplicacion de control de Junior
+ * Aplicación de control de Junior.
+ *
  * Mientras un botón de dirección está presionado se repite "MOV xxx" cada
  * 100 ms. La ESP32 detiene la plataforma si pasan 500 ms sin repetición,
  * así que soltar el botón, perder el WiFi o cerrar la pestaña la detiene.
  * Al soltar se envía además "ALTO" para no esperar el timeout.
-*/
+ */
 
 
 const PERIODO_REPETICION_MS = 100;
@@ -22,7 +23,7 @@ let movActual = null;
 let temporizador = null;
 let ultimaTelemetria = null;
 
-/* Conexion WebSocket */
+/* Conexión WebSocket */
 
 function conectar () {
   ws = new WebSocket(`ws://${location.host}/ws`);
@@ -162,7 +163,7 @@ document.addEventListener('keyup', (ev) => {
 });
 
 
-// Telemetria
+// Telemetría
 
 function mostrarBarra(idBarra, idTexto, valor) {
   const barra = $(idBarra);
@@ -320,7 +321,7 @@ function mostrarImu(imu) {
   }
   document.body.classList.toggle('calibrando', imuCalibrando);
 
-  /* El rumbo es continuo (no salta de 359° a 0°), así la flecha no da la vuelta entera */
+  /* El rumbo es continuo (no salta de 359 a 0 grados): la flecha no da la vuelta entera */
   $('brujula-flecha').style.transform = `rotate(${imu.rumbo}deg)`;
   $('brujula').classList.toggle('sin-dato', !imu.ok);
   $('rumbo').textContent = normalizar(imu.rumbo).toFixed(0) + '°';
@@ -341,7 +342,7 @@ function actualizarCalibrar(e) {
 
 const MAX_PUNTOS = 3000;
 const PASO_PUNTO_CM = 1;
-const ESCALA_MIN_CM = 100;   /* el mapa muestra al menos ±1 m */
+const ESCALA_MIN_CM = 100;   /* el mapa muestra al menos +/-1 m */
 
 let recorrido = [];
 let idPosicion = null;
@@ -443,7 +444,7 @@ function dibujarMapa() {
   ctx.arc(c, c, 3, 0, 2 * Math.PI);
   ctx.fill();
 
-  /* Plataforma: triángulo orientado con el rumbo (0° = arriba, + = horario) */
+  /* Plataforma: triángulo orientado con el rumbo (0 grados = arriba, + = horario) */
   if (ultimaPos) {
     const [x, y] = aPx(ultimaPos);
     ctx.save();

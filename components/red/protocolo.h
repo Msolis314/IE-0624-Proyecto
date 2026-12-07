@@ -10,7 +10,7 @@
  *   VEL + | VEL -
  *   MODO MANUAL | MODO LUZ
  *   INFO
- *   POS CERO                                (posición a (0, 0) y rumbo a 0°)
+ *   POS CERO                                (posición a (0, 0) y rumbo a 0 grados)
  *   CALIBRAR                                (giroscopio; la plataforma debe estar quieta)
  *
  * ESP32 -> navegador: un objeto JSON con el estado, la luz, el rumbo, la

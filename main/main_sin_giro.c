@@ -23,7 +23,7 @@
  *   red/      punto de acceso, página web, WebSocket y telemetría
  *   consola/  teclas por el USB nativo (pruebas)
  *
- * Teclas de la consola (iguales a la fase 1):
+ * Teclas de la consola:
  *   w  adelante        s  atrás
  *   a  girar izquierda d  girar derecha
  *   x  alto suave (con rampa)

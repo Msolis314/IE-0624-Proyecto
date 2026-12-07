@@ -1,5 +1,5 @@
 /*
- * control.c - control manual por WiFi y por consola
+ * control.c - tarea de control de los motores (manual y modo luz)
  *
  * Este archivo contiene la lógica de control de los motores,
  * ejecutada en una tarea periódica de 20 ms.

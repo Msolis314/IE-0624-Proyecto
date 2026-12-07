@@ -127,7 +127,8 @@ static esp_err_t manejar_ws(httpd_req_t *req)
     return ESP_OK;
 }
 
-/* Se llama al cerrar cualquier conexión. Con close_fn propio hay que cerrar el socket. */
+/* Se llama al cerrar cualquier conexión. Con close_fn propio, el socket
+ * lo cierra esta función. */
 static void al_cerrar(httpd_handle_t hd, int fd)
 {
     if (httpd_ws_get_fd_info(hd, fd) == HTTPD_WS_CLIENT_WEBSOCKET) {

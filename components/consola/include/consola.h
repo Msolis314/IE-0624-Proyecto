@@ -15,7 +15,7 @@
  * un comando en una cola) y nunca escribir directamente en los motores.
  */
 
- // Funcion que se llama con cada tecla recibida
+ // Función que se llama con cada tecla recibida
  typedef void (*consola_cb_t)(char tecla);
 
  // Instala el driver USB serial/JTAG y crea la tarea de lectura

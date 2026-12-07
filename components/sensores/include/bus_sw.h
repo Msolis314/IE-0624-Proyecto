@@ -8,8 +8,8 @@
  * tener la misma dirección no pueden compartir bus. Con su propio par de
  * pines, una falla del MPU-6050 no afecta a los sensores de luz.
  *
- * No es seguro entre tareas: lo usa solo la tarea de sensores (o el
- * programa de prueba main/prueba_luz.c).
+ * No es seguro entre tareas: lo usa solo la tarea de sensores (o los
+ * programas de prueba main/prueba_luz.c y main/prueba_giro.c).
  */
 
 #include <stdbool.h>

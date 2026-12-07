@@ -249,7 +249,7 @@ h2 {
 .relleno-luz.saturada { background: var(--aviso); }
 .relleno-luz.sin-dato { background: var(--borde); width: 100% !important; }
 
-/* Diferencia d, de -1 (derecha) a +1 (izquierda): la marca va hacia el lado con más luz */
+/* Diferencia d, de -1 (derecha) a +1 (izquierda): la marca va al lado con más luz */
 .barra-d::after {
   content: "";
   position: absolute;

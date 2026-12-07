@@ -11,7 +11,7 @@ menu "Junior: sensores"
         bool "Activar las resistencias pull-up internas de SDA y SCL"
         default y
         help
-            Son débiles (unos 45 kΩ). Sirven de respaldo si los módulos no
+            Son débiles (unos 45 kohm). Sirven de respaldo si los módulos no
             traen sus propias resistencias pull-up.
 
     config JUNIOR_MPU6050_DIRECCION
@@ -33,9 +33,9 @@ menu "Junior: sensores"
         range 900000 1100000
         default 1000000
         help
-            Multiplica la velocidad de giro. Con la plataforma girada 360°
+            Multiplica la velocidad de giro. Con la plataforma girada 360 grados
             exactos a mano, si el rumbo marca G grados, ponga
-            1000000 * 360 / G (calibración C5). Ejemplo: marca 352° ->
+            1000000 * 360 / G (calibración C5). Ejemplo: marca 352 grados ->
             1022727.
 
     config JUNIOR_LUZ_INTERCAMBIAR

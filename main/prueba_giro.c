@@ -19,8 +19,8 @@
  * (sesgo, banda muerta, signo y escala de "Junior: sensores"). Teclas:
  *   c  mostrar rumbo y giro cada 0.5 s (on/off)
  *   z  rumbo a 0                          k  recalibrar el sesgo (quieto)
- *   g  prueba guiada: gire 90° a la derecha y presione una tecla
- *   v  calibración de escala: dos vueltas (720°) a la derecha y una tecla
+ *   g  prueba guiada: gire 90 grados a la derecha y presione una tecla
+ *   v  calibración de escala: dos vueltas (720 grados) a la derecha y una tecla
  *   r  leer registros                      e  escanear el bus
  *   t  repetir la autoprueba               ?  ayuda
  *
@@ -61,7 +61,7 @@ static const char *TAG = "prueba_giro";
 #define REG_GYRO_XOUT_H     0x43
 #define REG_PWR_MGMT_1      0x6B
 #define REG_WHO_AM_I        0x75
-#define LSB_POR_DPS         65.5f    /* ±500 °/s */
+#define LSB_POR_DPS         65.5f    /* +/-500 grados/s */
 
 /* Mismos criterios que sensores.c */
 #define RUIDO_MAX_DPS       0.8f
@@ -103,7 +103,7 @@ static const char *pasa(bool ok)
     return ok ? "PASA" : "FALLA";
 }
 
-/* Los tres ejes en °/s, sin corregir; dt_us = duración de la lectura */
+/* Los tres ejes en grados/s, sin corregir; dt_us = duración de la lectura */
 static esp_err_t leer_ejes(float dps[3], int64_t *dt_us)
 {
     uint8_t b[6];

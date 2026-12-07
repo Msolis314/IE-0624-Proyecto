@@ -494,7 +494,7 @@ Los parámetros se ajustan en `make menuconfig` → "Junior: odometría" (v30 y 
 
 La estimación se aleja de la posición real con el resbalamiento de las ruedas, los cambios de voltaje de la batería y la deriva del giroscopio; por eso conviene reiniciarla (`o` o **Reiniciar posición**) al empezar cada prueba.
 
-Prueba en la computadora, con 13 casos (recta, retroceso, giro en el sitio, cuadrado de 1 m, ruedas desiguales, zona muerta, reinicio con rumbo, pérdida de la IMU, rumbo continuo y entradas inválidas):
+Prueba en la computadora, con 14 casos (recta, retroceso, giro en el sitio, cuadrado de 1 m, ruedas desiguales, zona muerta, reinicio con rumbo, pérdida de la IMU, rumbo continuo, entradas inválidas y la versión sin giroscopio):
 
 ```bash
 gcc -Wall -Wextra -O2 -I components/control test/test_odometria.c \

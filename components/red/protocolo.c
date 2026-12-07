@@ -163,14 +163,15 @@ static void ap_texto(escritor_t *w, const char *t)
  *   luz       {ok:[izq,der], lux:[izq,der], sat:[izq,der], g:[izq,der], d}
  *             g: ganancia 0 (1x) .. 3 (9876x); d = (izq - der) / (izq + der)
  *   imu       {ok, cal, rumbo, giro}; null sin giroscopio
- *             cal: calibrando; rumbo en ° desde "POS CERO" (+ = derecha); giro en °/s
+ *             cal: calibrando; rumbo en grados desde "POS CERO" (+ = derecha);
+ *             giro en grados/s
  *   pos       {x, y, dist, v, ok, id}
  *             cm desde el origen (+x derecha, +y adelante); v en cm/s;
  *             ok = false si se movió sin IMU; id cambia en cada "POS CERO".
  *             Sin giroscopio: {dist, v, id} (no hay x, y)
  *   ml        null fuera del modo luz; si no:
  *             {fase, motivo, tramos, ref, obj, aviso}
- *             ref: luz de referencia (lux); obj: rumbo objetivo (°, como rumbo;
+ *             ref: luz de referencia (lux); obj: rumbo objetivo (grados, como rumbo;
  *             no está sin giroscopio)
  *   fin       null si el modo luz nunca terminó; si no:
  *             {tipo: "estacionado" | "error", motivo, id}

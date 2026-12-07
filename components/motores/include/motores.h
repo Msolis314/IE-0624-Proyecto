@@ -5,13 +5,13 @@
 #include "esp_err.h"
 
 /*
-Control de 2 motores DC mediante puentes H BTS7960
-
-Convencion de velocidad -> valores en porcentaje de -100 a 100
-> 0 avance (RPWM activo, LPWM en 0)
-< 0 retroceso (LPWM activo, RPWM en 0)
-= 0 detenido
-*/
+ * Control de 2 motores DC mediante puentes H BTS7960.
+ *
+ * Convención de velocidad: porcentaje de -100 a 100
+ *   > 0 avance (RPWM activo, LPWM en 0)
+ *   < 0 retroceso (LPWM activo, RPWM en 0)
+ *   = 0 detenido
+ */
 
 // Identificador de cada motor
 
@@ -25,21 +25,21 @@ typedef enum {
 // Configura los GPIO y el PWM (LEDC)
 esp_err_t motores_init(void);
 
-// Habilita o deshabilita ambos puentes H mediantes los  pines EN.
+// Habilita o deshabilita ambos puentes H con los pines EN
 void motores_habilitar(bool habilitar);
 
 
-// Fija la velocidad de cada motor.
+// Fija la velocidad objetivo de cada motor; la rampa la alcanza en motores_actualizar()
 void motores_set_objetivo(float izq, float der);
 
 // Avanza la rampa un paso dt_s segundos y escribe el PWM
 // La tarea de control la llama en cada ciclo (cada 20 ms)
 void motores_actualizar(float dt_s);
 
-// Paro de seguridad: pone objetivo y salida en 0
+// Paro de seguridad: objetivo y salida en 0 sin rampa, y puentes deshabilitados
 void motores_paro(void);
 
-// Devuelve la velocidad actual aplicada actualmente
+// Devuelve la velocidad aplicada actualmente (después de la rampa)
 float motores_obtener_salida(motor_id_t motor);
 
 // Indica si los puentes H están habilitados

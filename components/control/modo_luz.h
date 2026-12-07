@@ -9,15 +9,15 @@
  *   - diferencia: d = (izq - der) / (izq + der), entre -1 y 1; si d > 0 hay
  *     más luz a la izquierda. Corrige la orientación y el rumbo al avanzar.
  *
- *   INICIO ─> BARRIDO 360° ─> ORIENTAR ─> MEDIR_REF ──┬─> AVANZAR ─> MEDIR_NUEVO
- *                                ▲                     │                │
- *                                └── |d| grande: ──────┘                │
- *                                    corregir orientación               │
- *         ┌──── mejoró: siguiente tramo (corrigiendo con d) ◄───────────┤
- *         ▼                                                             │
- *     AVANZAR      ESTACIONADO ◄── no cambió en 2 tramos seguidos ◄─────┤
- *                       ▲                                               │
- *                       └──── RETROCEDER ◄── empeoró ◄──────────────────┘
+ *   INICIO -> BARRIDO 360  -> ORIENTAR -> MEDIR_REF --+-> AVANZAR -> MEDIR_NUEVO
+ *                                ^                     |                |
+ *                                +-- |d| grande: ------+                |
+ *                                    corregir orientación               |
+ *         +---- mejoró: siguiente tramo (corrigiendo con d) <-----------+
+ *         v                                                             |
+ *     AVANZAR      ESTACIONADO <-- no cambió en 2 tramos seguidos <-----+
+ *                       ^                                               |
+ *                       +---- RETROCEDER <-- empeoró <------------------+
  *
  * Además se estaciona si la luz no tiene una dirección dominante, si un
  * sensor satura (pleno sol) o al llegar al límite de tramos o de 60 s.
@@ -45,7 +45,7 @@
 
 typedef enum {
     LUZ_INICIO = 0,      /* espera a que la plataforma esté quieta */
-    LUZ_BARRIDO,         /* gira 360° y registra la luz total contra el rumbo */
+    LUZ_BARRIDO,         /* gira 360 grados y registra la luz total contra el rumbo */
     LUZ_ORIENTAR,        /* gira hacia el rumbo objetivo */
     LUZ_MEDIR_REF,       /* quieta: mide luz total y diferencia antes del tramo */
     LUZ_AVANZAR,         /* avanza un tramo; la diferencia corrige el rumbo */
@@ -81,22 +81,22 @@ typedef struct {
     float    banda_diferencia;     /* |d| menor que esto se considera equilibrado */
     float    grados_por_diferencia;/* corrección de la orientación quieta: grados por unidad de d */
     uint8_t  max_correcciones;     /* correcciones de orientación por parada */
-    float    k_diferencia_dps;     /* al avanzar: °/s de corrección del rumbo por unidad de d */
-    float    correccion_tramo_max; /* al avanzar: cambio máximo del rumbo objetivo por tramo (°) */
+    float    k_diferencia_dps;     /* al avanzar: grados/s de corrección por unidad de d */
+    float    correccion_tramo_max; /* al avanzar: grados máximos de corrección por tramo */
     uint32_t asentamiento_ms;      /* espera tras detenerse antes de medir */
     uint8_t  muestras_medicion;    /* lecturas promediadas al medir quieta */
-    uint8_t  muestras_min_barrido; /* lecturas mínimas en 360° */
+    uint8_t  muestras_min_barrido; /* lecturas mínimas en 360 grados */
     float    kp_rumbo;             /* % de corrección por grado de error al avanzar */
     float    correccion_max;       /* % máximo de corrección */
     uint8_t  tramos_sin_mejora;    /* tramos seguidos sin cambio antes de estacionarse */
     uint8_t  max_tramos;
     uint32_t tiempo_max_ms;        /* duración máxima de la búsqueda (60 s) */
-    uint32_t timeout_barrido_ms;   /* para completar los 360° */
+    uint32_t timeout_barrido_ms;   /* para completar los 360 grados */
     uint32_t timeout_orientar_ms;
     uint32_t timeout_muestra_ms;   /* sin lecturas nuevas de luz por este tiempo: error */
 
     /* Solo sin giroscopio (modo_luz_sin_giro.c) */
-    uint32_t media_vuelta_ms;      /* tiempo para girar 180° a duty_giro (calibrar) */
+    uint32_t media_vuelta_ms;      /* tiempo para girar 180 grados a duty_giro (calibrar) */
     uint32_t pulso_min_ms;         /* pulso de giro más corto */
     uint32_t pulso_max_ms;         /* pulso de giro más largo */
     uint8_t  max_pulsos;           /* pulsos de orientación por parada */

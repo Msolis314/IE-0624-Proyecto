@@ -16,7 +16,7 @@
  *
  * donde v30 es la velocidad medida con las dos ruedas al 30 % (cm/s).
  * La velocidad de la plataforma es el promedio de las dos ruedas, así que
- * un giro en el sitio no la desplaza. Con rumbo r (° desde el reinicio,
+ * un giro en el sitio no la desplaza. Con rumbo r (grados desde el reinicio,
  * + = a la derecha):
  *
  *   x += v * sin(r) * dt      (+x = a la derecha de la orientación inicial)
@@ -57,10 +57,10 @@ float odometria_velocidad_rueda(const odom_param_t *p, float u);
 /* Primer arranque: posición (0, 0), id 0 */
 void odometria_iniciar(odometria_t *o, float rumbo_abs);
 
-/* Vuelve a (0, 0); el rumbo actual pasa a ser 0°. Aumenta el id. */
+/* Vuelve a (0, 0); el rumbo actual pasa a ser 0 grados. Aumenta el id. */
 void odometria_reiniciar(odometria_t *o, float rumbo_abs);
 
-/* Un paso del lazo de control. salida_* en % con signo, rumbo_abs en °. */
+/* Un paso del lazo de control. salida_* en % con signo, rumbo_abs en grados. */
 void odometria_paso(odometria_t *o, const odom_param_t *p,
                     float salida_izq, float salida_der,
                     float rumbo_abs, bool imu_ok, float dt_s);
@@ -70,7 +70,7 @@ void odometria_paso(odometria_t *o, const odom_param_t *p,
 void odometria_paso_sin_rumbo(odometria_t *o, const odom_param_t *p,
                               float salida_izq, float salida_der, float dt_s);
 
-/* Rumbo relativo al último reinicio (°, continuo) */
+/* Rumbo relativo al último reinicio (grados, continuo) */
 float odometria_rumbo_rel(const odometria_t *o, float rumbo_abs);
 
 #endif /* ODOMETRIA_H */

@@ -1,5 +1,5 @@
 /*
- * main.c - control manual por WiFi y por consola
+ * main.c - programa principal, versión CON giroscopio (make fm)
  *
  * Este archivo solo arranca los módulos y traduce teclas de la consola
  * a comandos. La lógica está en los componentes:
@@ -12,7 +12,7 @@
  *   red/      punto de acceso, página web, WebSocket y telemetría
  *   consola/  teclas por el USB nativo (pruebas)
  *
- * Teclas de la consola (iguales a la fase 1):
+ * Teclas de la consola:
  *   w  adelante        s  atrás
  *   a  girar izquierda d  girar derecha
  *   x  alto suave (con rampa)
@@ -23,7 +23,7 @@
  *   l  modo luz (buscar y estacionarse)
  *   m  modo manual
  *   g  recalibrar el giroscopio (con la plataforma quieta)
- *   o  posición a (0, 0) y rumbo a 0° (origen de la odometría)
+ *   o  posición a (0, 0) y rumbo a 0 grados (origen de la odometría)
  *   i  mostrar estado              ?  ayuda
  *
  * Los movimientos de la consola no vencen (no hay repetición de teclas);

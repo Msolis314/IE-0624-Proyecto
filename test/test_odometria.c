@@ -47,7 +47,7 @@ int main(void)
     VERIFICAR(odometria_velocidad_rueda(&P, -5.0f) == 0.0f);
     VERIFICAR(CERCA(odometria_velocidad_rueda(&P, 30.0f), 20.0f, 1e-4f));
     VERIFICAR(CERCA(odometria_velocidad_rueda(&P, -30.0f), -20.0f, 1e-4f));
-    VERIFICAR(CERCA(odometria_velocidad_rueda(&P, 19.0f), 10.0f, 1e-4f)); /* a mitad entre zm y 30 */
+    VERIFICAR(CERCA(odometria_velocidad_rueda(&P, 19.0f), 10.0f, 1e-4f)); /* mitad entre zm y 30 */
     VERIFICAR(odometria_velocidad_rueda(&P, NAN) == 0.0f);
 
     /* 2. Recta hacia adelante, 1 s al 30 %: 20 cm en +y */
@@ -65,13 +65,13 @@ int main(void)
     VERIFICAR(CERCA(o.distancia_cm, 30.0f, 0.01f));
     VERIFICAR(o.v_cm_s < 0.0f);
 
-    /* 4. Giro en el sitio de 360°: no se desplaza */
+    /* 4. Giro en el sitio de 360 grados: no se desplaza */
     odometria_iniciar(&o, 0.0f);
     correr(&o, 30, -30, 0.0f, 90.0f, 4.0f, true);
     VERIFICAR(CERCA(o.x_cm, 0.0f, 1e-3f) && CERCA(o.y_cm, 0.0f, 1e-3f));
     VERIFICAR(o.distancia_cm == 0.0f);
 
-    /* 5. Rumbo 90° (mirando a la derecha): avanza en +x */
+    /* 5. Rumbo 90 grados (mirando a la derecha): avanza en +x */
     odometria_iniciar(&o, 0.0f);
     correr(&o, 30, 30, 90.0f, 0, 1.0f, true);
     VERIFICAR(CERCA(o.x_cm, 20.0f, 0.01f) && CERCA(o.y_cm, 0.0f, 0.01f));
@@ -81,7 +81,7 @@ int main(void)
     float r = 0.0f;
     for (int lado = 0; lado < 4; lado++) {
         correr(&o, 30, 30, r, 0, 5.0f, true);          /* 5 s a 20 cm/s = 100 cm */
-        r = correr(&o, 30, -30, r, 90.0f, 1.0f, true); /* +90° en el sitio */
+        r = correr(&o, 30, -30, r, 90.0f, 1.0f, true); /* +90 grados en el sitio */
     }
     const float cierre = hypotf(o.x_cm, o.y_cm);
     printf("cuadrado: x %.2f y %.2f cierre %.3f cm dist %.1f\n",
@@ -100,7 +100,7 @@ int main(void)
     correr(&o, 7, 7, 0.0f, 0, 2.0f, true);
     VERIFICAR(o.y_cm == 0.0f && o.distancia_cm == 0.0f);
 
-    /* 9. Reinicio con rumbo absoluto 90°: el siguiente avance va en +y */
+    /* 9. Reinicio con rumbo absoluto 90 grados: el siguiente avance va en +y */
     odometria_iniciar(&o, 0.0f);
     correr(&o, 30, 30, 0.0f, 0, 1.0f, true);
     odometria_reiniciar(&o, 90.0f);
@@ -127,7 +127,7 @@ int main(void)
     correr(&o, 0, 0, 0.0f, 0, 3.0f, false);
     VERIFICAR(o.valida);
 
-    /* 12. Rumbo continuo: 750° equivale a 30° */
+    /* 12. Rumbo continuo: 750 grados equivale a 30 grados */
     odometria_t a, b;
     odometria_iniciar(&a, 0.0f);
     odometria_iniciar(&b, 0.0f);

@@ -4,7 +4,6 @@
  * Se compila EN LUGAR de main.c con:   make prueba-pwm
  * (usa la carpeta build_pwm/ y sube el límite de velocidad a 100 %).
  *
- *
  * Teclas:
  *   0..9  nivel 0 % a 90 %        m  nivel 100 %
  *   n     invertir sentido        c  alternar sentido cada 1.5 s (on/off)
@@ -200,7 +199,7 @@ static void procesar_tecla(prueba_t *p, char tecla)
 }
 
 /* ------------------------------------------------------------------------ */
-/* Tarea de control (misma estructura que en main.c)                         */
+/* Tarea de control (misma estructura que en control.c)                      */
 /* ------------------------------------------------------------------------ */
 
 static void tarea_control(void *arg)

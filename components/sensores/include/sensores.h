@@ -38,16 +38,16 @@ typedef enum {
 typedef struct {
     /* Luz (dos TSL2591), indexados con LUZ_IZQ y LUZ_DER */
     bool     luz_ok[LUZ_LADOS];        /* el sensor responde */
-    float    lux[LUZ_LADOS];           /* última lectura (la derecha ya corregida) */
+    float    lux[LUZ_LADOS];           /* última lectura (el derecho ya corregido) */
     bool     luz_saturada[LUZ_LADOS];  /* saturado aun con la ganancia mínima */
     uint8_t  luz_ganancia[LUZ_LADOS];  /* 0 baja (1x) .. 3 máxima (9876x) */
     uint32_t luz_muestras;             /* aumenta cuando los DOS dan una lectura nueva */
-    float    rumbo_luz;                /* rumbo a mitad de la integración de ese par (°) */
+    float    rumbo_luz;                /* rumbo a mitad de la integración de ese par (grados) */
 
     /* Orientación (MPU-6050) */
     bool     imu_ok;          /* el sensor responde y está calibrado */
-    float    rumbo;           /* ° acumulados desde el arranque; + = a la derecha */
-    float    giro_dps;        /* velocidad de giro actual (°/s); + = a la derecha */
+    float    rumbo;           /* grados acumulados desde el arranque; + = a la derecha */
+    float    giro_dps;        /* velocidad de giro actual (grados/s); + = a la derecha */
     float    sesgo_dps;       /* sesgo medido en la calibración */
 } sensores_datos_t;
 

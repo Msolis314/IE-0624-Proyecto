@@ -1,8 +1,7 @@
 /*
  * motores.c
- * Funciones para controlar los motores
- * PWM de 20 kHz, rampa de aceleracion y paro de seguridad
- * 
+ *
+ * PWM de 20 kHz, rampa de aceleración y paro de seguridad.
  */
 
 #include "motores.h"
@@ -54,7 +53,7 @@ static motor_t s_motores[MOTOR_CANTIDAD] = {
 static bool s_inicializado = false;
 static bool s_habilitados = false;
 
-/*Funciones auxiliares*/
+/* Funciones auxiliares */
 
 static float recortar(float valor, float minimo, float maximo) {
     if (valor < minimo) {
@@ -78,8 +77,8 @@ static void escribir_motor(const motor_t *m) {
         duty = PWM_DUTY_MAX;
     }
 
-    /*Primero se apaga el lado inactivo y luego se enciende el activo
-    *para que nunca esten ambos en alto al mismo tiempo*/
+    /* Primero se apaga el lado inactivo y luego se enciende el activo,
+     * para que nunca estén ambos en alto al mismo tiempo */
 
     if (v > 0.0f) {
         escribir_duty(m->canal_lpwm, 0);
@@ -113,7 +112,7 @@ static esp_err_t configurar_canal(gpio_num_t pin, ledc_channel_t canal){
 }
 
 
-/*Interfaz publica*/
+/* Interfaz pública */
 
 esp_err_t motores_init(void) {
     if (s_inicializado) {

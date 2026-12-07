@@ -40,7 +40,7 @@ static const char *TAG = "sensores";
 
 #define CALIB_MUESTRAS        200     /* 2 s */
 #define CALIB_INTENTOS        5
-#define CALIB_DESVIACION_MAX  0.8f    /* °/s: más que esto es que se está moviendo */
+#define CALIB_DESVIACION_MAX  0.8f    /* grados/s: más que esto es que se está moviendo */
 #define BANDA_MUERTA_DPS      0.2f    /* evita que el rumbo derive con la plataforma quieta */
 
 #define PILA_BYTES            4096
@@ -54,8 +54,8 @@ static const char *TAG = "sensores";
 #define SIGNO_RUMBO           (-1.0f)
 #endif
 
-/* Corrige la sensibilidad del giroscopio (±3 % según la hoja de datos):
- * se mide girando la plataforma 360° exactos (calibración C5) */
+/* Corrige la sensibilidad del giroscopio (+/-3 % según la hoja de datos):
+ * se mide girando la plataforma 360 grados exactos (calibración C5) */
 #define ESCALA_GIRO           (CONFIG_JUNIOR_IMU_ESCALA_PPM / 1000000.0f)
 
 /* En qué bus está cada lado */

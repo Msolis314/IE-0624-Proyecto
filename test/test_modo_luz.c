@@ -9,13 +9,13 @@
  *   - tracción diferencial con la rampa de motores.c (200 %/s), zona muerta
  *     en los motores y una rueda más débil que la otra;
  *   - el giroscopio integrado (con deriva y ruido) y su signo;
- *   - dos TSL2591, izquierdo y derecho, apuntando 35° a cada lado del frente:
+ *   - dos TSL2591, izquierdo y derecho, apuntando 35 grados a cada lado del frente:
  *     un par de lecturas cada 120 ms con el rumbo medio, ruido del 2 %, un
  *     3 % de diferencia propia entre sensores y saturación;
  *   - un campo de luz: sombra a la izquierda, sol a la derecha (x > 150 cm);
  *     cada sensor ve más luz cuanto más apunta hacia el sol.
  *
- * Rumbo: 0° = +y, 90° = +x, positivo a la derecha (igual que el firmware).
+ * Rumbo: 0 grados = +y, 90 grados = +x, positivo a la derecha (igual que el firmware).
  */
 
 #include <math.h>
@@ -96,7 +96,7 @@ static void mover(robot_t *r, float obj_izq, float obj_der, float dt)
     const float vl = velocidad_rueda(r->sal_izq, r->zona_muerta);
     const float vr = velocidad_rueda(r->sal_der, r->zona_muerta) * r->debil_der;
     const float v  = 0.5f * (vl + vr);
-    const float w  = (vl - vr) / 30.0f * 180.0f / PI;     /* °/s, eje de 30 cm */
+    const float w  = (vl - vr) / 30.0f * 180.0f / PI;     /* grados/s, eje de 30 cm */
 
     const float h = r->rumbo * PI / 180.0f;
     r->x += v * sinf(h) * dt;
@@ -108,7 +108,7 @@ static void mover(robot_t *r, float obj_izq, float obj_der, float dt)
 /* Escenarios                                                                */
 /* ------------------------------------------------------------------------ */
 
-#define ANGULO_SENSOR  35.0f     /* cada sensor apunta 35° a un lado del frente */
+#define ANGULO_SENSOR  35.0f     /* cada sensor apunta 35 grados a un lado del frente */
 #ifndef ERROR_DER
 #define ERROR_DER      1.03f     /* diferencia propia del sensor derecho */
 #endif
@@ -398,7 +398,7 @@ int main(void)
         VERIFICAR(r.t < 60.0f, "tardó %.1f s", r.t);
     }
 
-    /* Luz en diagonal (sol hacia 135°): la orientación debe acercarse a 135° */
+    /* Luz en diagonal (sol hacia 135 grados): la orientación debe acercarse a 135 */
     {
         escenario_t e = base; e.nombre = "luz en diagonal (135°)";
         e.campo.rumbo_brillo = 135.0f;
@@ -432,7 +432,7 @@ int main(void)
         VERIFICAR(llego == total, "%d corridas no llegaron", total - llego);
     }
 
-    /* Robustez: luz en diagonal, rueda 25 %% más débil y sus combinaciones */
+    /* Robustez: luz en diagonal, rueda 25 % más débil y sus combinaciones */
     {
         struct { const char *n; float debil; float brillo; } casos[] = {
             { "rueda 0.75", 0.75f, 90 }, { "diagonal 135°", 0.92f, 135 },

@@ -19,10 +19,10 @@ CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions.csv"
 # ---- FreeRTOS ----
 CONFIG_FREERTOS_HZ=1000
 
-# ---- Consola  ----
+# ---- Consola ----
 CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y
 
-# ---- Servidor HTTP: WebSocket para la aplicacion web ----
+# ---- Servidor HTTP: WebSocket para la aplicación web ----
 CONFIG_HTTPD_WS_SUPPORT=y
 # ---- Calibración de la plataforma (docs/calibracion.md) ----
 # Valores provisionales: reemplazar con los medidos. Mientras se calibra se

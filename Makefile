@@ -1,12 +1,12 @@
 # Makefile envoltorio para ESP-IDF (idf.py)
-# Proyecto: control inalambrico y seguimiento de luz, plataforma Junior
+# Proyecto: control inalámbrico y seguimiento de luz, plataforma Junior
 #
 # Uso:
 #   make                 compila
 #   make flash           compila y flashea
 #   make monitor         abre el monitor serial (salir con Ctrl+])
 #   make fm              flashea y abre el monitor
-#   make menuconfig      configuracion del proyecto
+#   make menuconfig      configuración del proyecto
 #   make prueba-pwm      compila y flashea la prueba del osciloscopio
 #   make prueba-luz      compila y flashea la prueba del sensor de luz
 #   make prueba-giro     compila y flashea la prueba del giroscopio
@@ -16,24 +16,24 @@
 
 SHELL := /bin/bash
 
-# --- Configuracion -------------------------------------------------------
+# --- Configuración -------------------------------------------------------
 IDF_VERSION  ?= v6.1
 IDF_ACTIVATE ?= $(HOME)/.espressif/tools/activate_idf_$(IDF_VERSION).sh
 TARGET       ?= esp32s3
 PORT         ?= /dev/ttyACM0
 BAUD         ?= 921600
 
-# Si el entorno ya esta activado (IDF_PATH definido) se usa directamente;
-# si no, se activa en cada receta. Cada linea de una receta corre en su
-# propio shell, por eso el source va en la misma linea que idf.py.
+# Si el entorno ya está activado (IDF_PATH definido) se usa directamente;
+# si no, se activa en cada receta. Cada línea de una receta corre en su
+# propio shell, por eso el source va en la misma línea que idf.py.
 ifdef IDF_PATH
   IDF := idf.py
 else
   IDF := source "$(IDF_ACTIVATE)" > /dev/null && idf.py
 endif
 
-# La prueba del osciloscopio se compila en su propia carpeta, para no
-# mezclarla con la compilación normal en build/
+# Cada prueba y la versión sin giroscopio se compilan en su propia carpeta,
+# para no mezclarlas con la compilación normal en build/
 BUILD_PWM    := build_pwm
 BUILD_LUZ    := build_luz
 BUILD_GIRO   := build_giro

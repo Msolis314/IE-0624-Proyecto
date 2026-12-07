@@ -31,7 +31,7 @@ menu "Junior: modo luz sin giroscopio (make fm-sin-giro)"
             pulsos de orientación se hacen por tiempo. Se mide en el piso
             (calibración SG1): girar con el duty del modo luz (30 %) y
             cronometrar cuánto tarda en dar media vuelta. La simulación
-            tolera un error de ±30 %.
+            tolera un error de +/-30 %.
 
     config JUNIOR_LUZ_SG_BALANCE_DER
         int "Balance de la rueda derecha al avanzar (%)"

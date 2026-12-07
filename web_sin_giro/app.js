@@ -1,14 +1,15 @@
 'use strict';
 
 /*
-* Aplicacion de control de Junior: VERSION SIN GIROSCOPIO (make fm-sin-giro).
- * Es la misma app que web/app.js sin el rumbo, la brujula, el mapa ni la
- * calibracion. Si cambia algo comun, cambielo en las dos.
+ * Aplicación de control de Junior: VERSIÓN SIN GIROSCOPIO (make fm-sin-giro).
+ * Es la misma app que web/app.js sin el rumbo, la brújula, el mapa ni la
+ * calibración. Si cambia algo común, cámbielo en las dos.
+ *
  * Mientras un botón de dirección está presionado se repite "MOV xxx" cada
  * 100 ms. La ESP32 detiene la plataforma si pasan 500 ms sin repetición,
  * así que soltar el botón, perder el WiFi o cerrar la pestaña la detiene.
  * Al soltar se envía además "ALTO" para no esperar el timeout.
-*/
+ */
 
 
 const PERIODO_REPETICION_MS = 100;
@@ -24,7 +25,7 @@ let movActual = null;
 let temporizador = null;
 let ultimaTelemetria = null;
 
-/* Conexion WebSocket */
+/* Conexión WebSocket */
 
 function conectar () {
   ws = new WebSocket(`ws://${location.host}/ws`);
@@ -162,7 +163,7 @@ document.addEventListener('keyup', (ev) => {
 });
 
 
-// Telemetria
+// Telemetría
 
 function mostrarBarra(idBarra, idTexto, valor) {
   const barra = $(idBarra);

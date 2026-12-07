@@ -3,7 +3,7 @@
  *
  *   gcc -Wall -Wextra -I components/estado/include -I components/red \
  *       -I test/stubs test/test_protocolo.c components/red/protocolo.c \
- *       -o build_test && ./build_test
+ *       -lm -o build_test && ./build_test
  */
 
 #include <assert.h>
@@ -147,7 +147,7 @@ int main(void)
     VERIFICAR(n > 0);
     VERIFICAR(n < PROTOCOLO_LARGO_JSON - 64);   /* margen */
     VERIFICAR(protocolo_estado_json(&e, 1, buf, 20) == -1);
-    VERIFICAR(protocolo_estado_json(&e, 99, buf, (size_t)n) == -1);   /* sin lugar para el '\\0' */
+    VERIFICAR(protocolo_estado_json(&e, 99, buf, (size_t)n) == -1);   /* sin lugar para el '\0' */
     VERIFICAR(protocolo_estado_json(&e, 99, buf, (size_t)n + 1) == n);
 
     printf(fallas ? "\n%d FALLAS\n" : "\nTodo bien\n", fallas);

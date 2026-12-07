@@ -3,12 +3,12 @@
 
 #include "driver/gpio.h"
 
-/*  Motor izquierdo (BTS7960) */
+/* Motor izquierdo (BTS7960) */
 #define PIN_MOTOR_IZQ_RPWM   GPIO_NUM_4
 #define PIN_MOTOR_IZQ_LPWM   GPIO_NUM_5
 #define PIN_MOTOR_IZQ_EN     GPIO_NUM_6
 
-/*Motor derecho (BTS7960) */
+/* Motor derecho (BTS7960) */
 #define PIN_MOTOR_DER_RPWM   GPIO_NUM_15
 #define PIN_MOTOR_DER_LPWM   GPIO_NUM_16
 #define PIN_MOTOR_DER_EN     GPIO_NUM_17
@@ -27,11 +27,11 @@
 #define PIN_MPU_SDA          GPIO_NUM_12
 #define PIN_MPU_SCL          GPIO_NUM_13
 
-/*Parámetros del PWM*/
+/* Parámetros del PWM */
 #define PWM_FRECUENCIA_HZ    20000   /* 20 kHz, fuera del rango audible */
 #define PWM_RESOLUCION_BITS  11      /* máximo posible a 20 kHz con reloj de 80 MHz */
 
-/*Rampa de aceleración */
+/* Rampa de aceleración */
 #define RAMPA_PORCENTAJE_POR_S  200.0f  /* de 0 a 100 % en 0.5 s */
 
 /* Límite de velocidad */
@@ -39,7 +39,7 @@
 #define MOTOR_LIMITE_PORCENTAJE  40.0f
 #endif
 
-/* Inversión de sentido por software*/
+/* Inversión de sentido por software */
 #define MOTOR_IZQ_INVERTIDO  0
 #define MOTOR_DER_INVERTIDO  0
 

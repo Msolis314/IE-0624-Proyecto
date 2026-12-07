@@ -14,7 +14,7 @@ Uso:
     --distancia  distancia recorrida hacia adelante L (cm)
     --desvio     desvío lateral al final (cm)
     --lado       hacia dónde se desvió: izquierda o derecha
-    --actual     valor actual de JUNIOR_LUZ_SG_BALANCE_DER (%%; por defecto 100)
+    --actual     valor actual de JUNIOR_LUZ_SG_BALANCE_DER (%; por defecto 100)
 
 Modelo: con las ruedas a velocidades vL y vR, la plataforma recorre un arco de
 curvatura k = 2 (vL - vR) / (b (vL + vR)). Un arco que avanza L y se desvía x

@@ -12,20 +12,20 @@
  * justo detrás, los dos sensores ven lo mismo). Por eso la búsqueda empieza
  * comparando el frente con atrás:
  *
- *   INICIO ─> MEDIR (frente) ─> MEDIA VUELTA ─> MEDIR (atrás) ─┐
- *                                                               │
- *        ┌─ el frente tenía más luz: MEDIA VUELTA de regreso ◄──┤
- *        │                                                      │
- *        │  luz pareja en los dos y d ≈ 0: ESTACIONADO ◄────────┤
- *        ▼                                                      │
- *   MEDIR_REF ◄──────────────────────────────────────────────────┘
- *     │   ▲
- *     │   └── ORIENTAR: pulso de giro hacia el lado con más luz
- *     │       (|d| fuera de la banda, hasta max_pulsos)
- *     ▼
- *   AVANZAR (d corrige la dirección) ─> MEDIR_NUEVO ─┬─ mejoró: MEDIR_REF
- *                                                    ├─ sin cambio 2 veces: ESTACIONADO
- *                                                    └─ empeoró: RETROCEDER ─> ESTACIONADO
+ *   INICIO -> MEDIR (frente) -> MEDIA VUELTA -> MEDIR (atrás) -+
+ *                                                               |
+ *        +- el frente tenía más luz: MEDIA VUELTA de regreso <--+
+ *        |                                                      |
+ *        |  luz pareja en los dos y d ~ 0: ESTACIONADO <--------+
+ *        v                                                      |
+ *   MEDIR_REF <--------------------------------------------------+
+ *     |   ^
+ *     |   +-- ORIENTAR: pulso de giro hacia el lado con más luz
+ *     |       (|d| fuera de la banda, hasta max_pulsos)
+ *     v
+ *   AVANZAR (d corrige la dirección) -> MEDIR_NUEVO -+- mejoró: MEDIR_REF
+ *                                                    +- sin cambio 2 veces: ESTACIONADO
+ *                                                    +- empeoró: RETROCEDER -> ESTACIONADO
  *
  * Sin giroscopio nada corrige que una rueda sea más rápida que la otra,
  * salvo d. Si la plataforma no avanza recta, balance_der multiplica la
@@ -35,7 +35,7 @@
  * sale de la velocidad de giro, estimada con media_vuelta_ms (el único
  * parámetro que hay que calibrar en la plataforma):
  *
- *   pulso = grados_por_diferencia * |d| / 180° * media_vuelta_ms
+ *   pulso = grados_por_diferencia * |d| / 180 grados * media_vuelta_ms
  *
  * Si después de un pulso d cambia de signo (se pasó de largo), los pulsos
  * siguientes duran la mitad. Si girar hacia el lado con más luz hace crecer
@@ -85,7 +85,7 @@ void luz_param_defecto(luz_param_t *p)
         .tiempo_max_ms         = 60000,   /* 60 s, según la propuesta */
         .timeout_muestra_ms    = 1500,
 
-        .media_vuelta_ms       = 2000,    /* CALIBRAR: tiempo de 180° a duty_giro */
+        .media_vuelta_ms       = 2000,    /* CALIBRAR: tiempo de 180 grados a duty_giro */
         .pulso_min_ms          = 150,
         .pulso_max_ms          = 900,
         .max_pulsos            = 6,
