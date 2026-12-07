@@ -31,6 +31,64 @@ El proyecto compila dos versiones, cada una con su `main`, su modo luz y su apli
 
 Las dos comparten todo lo demás (motores, control, sensores de luz, red, protocolo). Las diferencias en el código compartido están marcadas con `#ifdef JUNIOR_SIN_GIRO`, que el `CMakeLists.txt` raíz define para todos los componentes cuando se compila con `-DSIN_GIRO=ON`. Como cada versión compila en su propia carpeta y comparten el mismo `sdkconfig`, se puede pasar de una a otra sin `fullclean`.
 
+### Contenido del README
+
+| Sección | Para qué |
+|---|---|
+| [Inicio rápido](#inicio-rápido-compilar-instalar-y-usar) | Compilar, flashear y usar la plataforma, paso a paso |
+| [1. Conexiones](#1-conexiones) | Pines, puentes H, sensores y alimentación |
+| [2. Entorno de desarrollo](#2-entorno-de-desarrollo) | Instalación de ESP-IDF y comandos del `Makefile` |
+| [3. Pruebas](#3-pruebas) | Pruebas en la placa y en la computadora |
+| [4. Estructura del repositorio](#4-estructura-del-repositorio) | Qué hay en cada carpeta y cómo se comunican los módulos |
+
+---
+
+## Inicio rápido: compilar, instalar y usar
+
+Requisitos: una computadora con Linux (probado en Ubuntu), una ESP32-S3 con 16 MB de flash y PSRAM octal, un cable USB conectado al puerto **USB nativo** de la placa, y el hardware conectado como se indica en la [sección 1](#1-conexiones).
+
+**1. Instalar ESP-IDF v6.1** (una sola vez; detalles en la [sección 2](#2-entorno-de-desarrollo)):
+
+```bash
+sudo apt install eim
+eim install -i v6.1
+sudo usermod -aG dialout $USER     # luego cerrar y abrir la sesión
+```
+
+**2. Descomprimir el proyecto** (si se usa el archivo de la entrega en lugar del repositorio):
+
+```bash
+tar -xzf datos_II-2026_3.tar.gz
+cd IE-0624-Proyecto
+```
+
+**3. Compilar y flashear.** La primera vez hay que fijar el chip:
+
+```bash
+make set-target
+make fm                 # versión con giroscopio
+# o bien
+make fm-sin-giro        # versión sin giroscopio (no necesita el MPU-6050)
+```
+
+`make fm` compila, flashea por `/dev/ttyACM0` y abre el monitor serial. Si la placa aparece en otro puerto: `make PORT=/dev/ttyUSB0 fm`. Para salir del monitor: `Ctrl+]`.
+
+**4. Usar la plataforma.**
+
+1. Encender la plataforma **quieta**: el giroscopio se calibra durante los primeros 2 s.
+2. Conectar el teléfono o la laptop a la red WiFi **Junior-ESP32**, contraseña **junior2026**.
+3. Abrir `http://192.168.4.1` en el navegador. El indicador debe decir "Conectado".
+4. Presionar **Reanudar** (el sistema arranca con los puentes H deshabilitados).
+5. Manejar con los botones de dirección (se mueve mientras se mantienen presionados) o, en una laptop, con `W A S D` o las flechas.
+6. Presionar **Modo luz** para que la plataforma busque la zona con más luz y se estacione ahí. **Manual** lo cancela.
+7. **Paro** (o la barra espaciadora) detiene los motores de inmediato.
+
+También se puede manejar desde el monitor serial, con las teclas de la [sección 3.2](#32-prueba-de-banco-con-los-motores-a-12-v-make-fm) (`r` reanudar, `w a s d` mover, `p` paro, `l` modo luz, `i` estado, `?` ayuda). La aplicación web y la telemetría se describen en la [sección 3.3](#33-prueba-de-la-aplicación-web-make-fm) y el modo luz en la [sección 3.5](#35-modo-luz-make-fm).
+
+**5. Pruebas en la computadora (opcional).** No necesitan la placa, solo `gcc`; los comandos están en las secciones [3.6](#36-prueba-del-modo-luz-en-la-computadora), [3.7](#37-odometría-make-fm) y [3.8](#38-prueba-del-protocolo-en-la-computadora). Cada una debe terminar con `Todo bien`.
+
+**6. Calibración (opcional).** Los parámetros de la odometría y del modo luz sin giroscopio se calibran en la plataforma con [docs/calibracion.md](docs/calibracion.md) y los programas de `tools/` (necesitan Python 3).
+
 ---
 
 ## 1. Conexiones
@@ -540,6 +598,7 @@ IE-0624-Proyecto/
 ├── sdkconfig.defaults        flash 16 MB, PSRAM octal, FreeRTOS 1 kHz,
 │                             consola USB, particiones propias, WebSocket
 ├── LICENSE
+├── README.md                 este archivo: instalación, uso y pruebas
 ├── main/
 │   ├── CMakeLists.txt        elige main.c, main_sin_giro.c o un programa de prueba
 │   ├── main.c                arranque y traducción de teclas a comandos
@@ -582,10 +641,17 @@ IE-0624-Proyecto/
 │   ├── test_modo_luz_sin_giro.c  lo mismo, versión sin giroscopio
 │   ├── test_odometria.c      odometría en la computadora
 │   └── stubs/                sustitutos de encabezados de ESP-IDF
+├── tools/
+│   ├── calibrar_odometria.py  calcula v30 y la zona muerta desde corridas en el piso
+│   └── calibrar_balance.py    balance de ruedas de la versión sin giroscopio (SG2)
 └── docs/
     ├── calibracion.md        calibración en la plataforma (v30, zona muerta, giroscopio)
+    ├── diagnostico_sensores_luz.md  diagnóstico de fallas de los TSL2591
+    ├── prueba_atime_tsl2591.md      prueba del tiempo de integración del TSL2591
     └── pruebas/              evidencia de las pruebas, con fecha
 ```
+
+Las carpetas `build*/`, `sdkconfig` y `managed_components/` se generan al compilar y no forman parte del código fuente.
 
 ### Cómo se comunican los módulos
 
@@ -630,6 +696,7 @@ sensores ─> sensores_datos_t ───────┘
 | `tramos_sin_mejora`, `max_tramos`, `tiempo_max_ms` | `luz_param_defecto()` | 2, 20, 60 s |
 
 ---
+
 
 ## Licencia
 
